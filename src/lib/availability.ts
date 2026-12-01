@@ -1,4 +1,5 @@
 import type { Room, Booking, CheckOutcome } from '@/types';
+import { formatDuration } from '@/lib/format';
 
 export const MINUTES_PER_DAY = 1440;
 export const MAX_BOOKING_MINUTES = 120;
@@ -51,11 +52,15 @@ export function checkAvailability(
   }
 
   // AC2: booking length limit.
-  if (end - start > MAX_BOOKING_MINUTES) {
+  const duration = end - start;
+  if (duration > MAX_BOOKING_MINUTES) {
     return {
       ok: false,
-      reason: 'Booking too long',
-      detail: `Bookings cannot exceed ${MAX_BOOKING_MINUTES} minutes. This one is ${end - start} minutes.`,
+      reason: 'Booking too long', // keep: explain.ts maps this reason to TOO_LONG
+      detail:
+        `This booking is ${duration} minutes (${formatDuration(duration)}); ` +
+        `the maximum is ${MAX_BOOKING_MINUTES} minutes (${formatDuration(MAX_BOOKING_MINUTES)}). ` +
+        `Choose an end time no later than ${minutesToLabel(start + MAX_BOOKING_MINUTES)}.`,
     };
   }
 
