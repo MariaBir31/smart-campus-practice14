@@ -18,6 +18,14 @@ export function labelToMinutes(label: string): number | null {
   return h * 60 + m;
 }
 
+/** Human-readable length, e.g. 121 -> "2 h 1 min", 120 -> "2 h", 45 -> "45 min". */
+export function formatDuration(min: number): string {
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  if (h === 0) return `${m} min`;
+  return m === 0 ? `${h} h` : `${h} h ${m} min`;
+}
+
 function overlaps(existing: Booking, start: number, end: number): boolean {
   // Touching endpoints are allowed: [a,b) and [b,c) do not overlap.
 return existing.start < end && start < existing.end;
@@ -51,11 +59,15 @@ export function checkAvailability(
   }
 
   // AC2: booking length limit.
-  if (end - start > MAX_BOOKING_MINUTES) {
+  const duration = end - start;
+  if (duration > MAX_BOOKING_MINUTES) {
     return {
       ok: false,
-      reason: 'Booking too long',
-      detail: `Bookings cannot exceed ${MAX_BOOKING_MINUTES} minutes. This one is ${end - start} minutes.`,
+      reason: 'Booking too long', // keep: explain.ts maps this reason to TOO_LONG
+      detail:
+        `This booking is ${duration} minutes (${formatDuration(duration)}); ` +
+        `the maximum is ${MAX_BOOKING_MINUTES} minutes (${formatDuration(MAX_BOOKING_MINUTES)}). ` +
+        `Choose an end time no later than ${minutesToLabel(start + MAX_BOOKING_MINUTES)}.`,
     };
   }
 
