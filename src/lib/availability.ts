@@ -35,11 +35,18 @@ export function checkAvailability(
   }
 
   // AC1: valid interval bounds and start after current time.
-  if (!(start >= 0 && end <= MINUTES_PER_DAY && start < end)) {
+  if (start < 0 || end > MINUTES_PER_DAY) {
     return {
       ok: false,
       reason: 'Invalid time interval',
-      detail: 'Start must be earlier than end, and both within 00:00–24:00.',
+      detail: 'Start and end must both be within 00:00–24:00.',
+    };
+  }
+  if (start >= end) {
+    return {
+      ok: false,
+      reason: 'Invalid time interval',
+      detail: `End time must be later than start time (you chose ${minutesToLabel(start)}–${minutesToLabel(end)}).`,
     };
   }
   if (start <= currentTime) {
