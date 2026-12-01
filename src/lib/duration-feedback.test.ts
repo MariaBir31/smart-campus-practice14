@@ -41,6 +41,7 @@ describe('Issue #1: feedback for durations over 120 minutes', () => {
 
   it('works for whole hours too (11:00-14:00 = 3 h)', () => {
     const r = checkAvailability(at(11), at(14), NOW, lincoln, sampleBookings);
+    expect(r.ok).toBe(false);
     if (!r.ok) expect(r.detail).toContain('180 minutes (3 h)');
   });
 });
