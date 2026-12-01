@@ -21,3 +21,11 @@ dist-ssr
 *.sln
 *.sw?
 .env
+
+# Secrets and local environment (never commit)
+.env.*
+!.env.example
+
+# Test and tool output
+coverage
+*.tsbuildinfo
