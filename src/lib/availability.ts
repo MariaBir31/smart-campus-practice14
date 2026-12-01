@@ -1,4 +1,5 @@
 import type { Room, Booking, CheckOutcome } from '@/types';
+import { formatDuration } from '@/lib/format';
 
 export const MINUTES_PER_DAY = 1440;
 export const MAX_BOOKING_MINUTES = 120;
@@ -16,14 +17,6 @@ export function labelToMinutes(label: string): number | null {
   const m = Number(match[2]);
   if (h < 0 || h > 23 || m < 0 || m > 59) return null;
   return h * 60 + m;
-}
-
-/** Human-readable length, e.g. 121 -> "2 h 1 min", 120 -> "2 h", 45 -> "45 min". */
-export function formatDuration(min: number): string {
-  const h = Math.floor(min / 60);
-  const m = min % 60;
-  if (h === 0) return `${m} min`;
-  return m === 0 ? `${h} h` : `${h} h ${m} min`;
 }
 
 function overlaps(existing: Booking, start: number, end: number): boolean {
